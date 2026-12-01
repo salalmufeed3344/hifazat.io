@@ -58,3 +58,45 @@ person's is, and the photo looks untouched (verified visually).
 Not yet measured (next steps): JPEG/WhatsApp robustness (Step 3), inswapper
 swap-output identity (Step 4), enhancer survival, more faces/skin tones,
 real photos. One generated face is a proof of mechanism, not a product claim.
+
+## Step 3 — robustness (2026-11-20): protect2 FAILED on a second face; landmark shift diagnosed
+
+protect2 on a new fictional face: PGD reported ensemble cosine sum -1.59, but the
+harness (which re-detects landmarks on the protected image, like an attacker)
+measured ArcFace cosine **0.9362 — not fooled**. Diagnosis: protected image
+embedded with the CLEAN warp = -0.7273 (fooled); with the warp from landmarks
+re-detected on the protected image = 0.9361. Landmark shift was only 1.8–4.6 px.
+Step 2b's success was partly luck: pixel-exact noise does not survive re-alignment.
+
+## Step 3b — warp-jitter EOT (protect3.py): SUCCESS, survives transforms
+
+Fix: optimize the expected cosine over randomly jittered warps (landmark noise
+σ=2 px, fresh every PGD step) plus the clean warp and FaceNet. New fictional
+face, ε=8/255, 200 steps, CPU runtime 15m10s.
+
+- ArcFace cosine clean-vs-protected (harness, re-detected): **-0.7188**
+- PSNR **39.04 dB**, SSIM **0.9991**, max pixel change 9/255
+- Visual: face looks like a normal photo; a faint hard mask rectangle is just
+  visible on the flat background (feather the mask later).
+
+Robustness battery (cosine vs clean; clean-control = same transform on the
+clean photo, proving the transform itself does not break identity):
+
+| transform   | protected | clean-ctrl |
+|-------------|-----------|------------|
+| none        | -0.6557   | 0.9960     |
+| jpeg95      | -0.6524   | 0.9950     |
+| jpeg85      | -0.6104   | 0.9906     |
+| jpeg75      | -0.5680   | 0.9936     |
+| jpeg65      | -0.5700   | 0.9887     |
+| jpeg50      | -0.5036   | 0.9841     |
+| resize0.75  | -0.6168   | 0.9937     |
+| resize0.5   | -0.5684   | 0.9882     |
+| whatsapp    | -0.5929   | 0.9863     |
+| screenshot  | -0.3639   | 0.9837     |
+
+Every transform keeps identity broken (bar: <0.35; different-person baseline
+~0.20). Weakest: screenshot simulation (-0.36), still broken.
+
+Not yet measured: inswapper end-to-end swap (Step 4), GFPGAN enhancer pass,
+diffusion purification, other faces/skin tones, real photos, human visibility.
