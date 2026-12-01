@@ -129,3 +129,25 @@ Not yet measured: diffusion purification (stronger than GFPGAN), other
 swappers/editors, real photos, more faces/skin tones, human visibility check.
 Models are local only (models/, gitignored): inswapper + GFPGAN weights are
 non-commercial research licences — fine for this test, blocker for a product.
+
+## Step 5 — breadth across faces (2026-12-01): 4/4 PASS
+
+protect3 + inswapper on four new fictional faces (same target as Step 4).
+Cosines vs clean source; bar <0.35; PSNR ~39 dB on all (invisible range).
+
+| face     | direct | jpeg50 | whatsapp | swap-clean | swap-prot |
+|----------|--------|--------|----------|------------|-----------|
+| pk-man   | -0.612 | -0.351 | -0.322   | 0.887      | -0.530    |
+| pk-woman | -0.650 | -0.400 | -0.535   | 0.863      | -0.559    |
+| bk-man   |  0.046 | -0.080 |  0.038   | 0.901      | -0.020    |
+| ea-woman | -0.796 | -0.730 | -0.742   | 0.859      | -0.655    |
+
+All protected swaps land in different-person territory; all controls swap
+normally (0.86–0.90). Weakest direct embedding break is bk-man (0.046, still
+under the bar; its swap output is essentially unrelated at -0.020).
+
+Visibility pack: side-by-side clean|protected pairs saved locally
+(hifazat-test-proof/step5-*-pair.png) for a human check — the human study
+itself (5–10 people, can-you-spot-it) is still to run with Salal.
+Still open: GFPGAN-first chain (Step 4 weak point), diffusion purification,
+real photos, mask feathering.
