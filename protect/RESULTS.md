@@ -100,3 +100,32 @@ Every transform keeps identity broken (bar: <0.35; different-person baseline
 
 Not yet measured: inswapper end-to-end swap (Step 4), GFPGAN enhancer pass,
 diffusion purification, other faces/skin tones, real photos, human visibility.
+
+## Step 4 — inswapper end-to-end + GFPGAN enhancer (2026-12-01): swap PASSES, enhancer chain is the weak point
+
+Fresh fictional source face, protect3 (cosine -0.6868, PSNR 38.87 dB). inswapper_128
+swap onto a different target face; GFPGAN v1.4 (ONNX) as enhancer. ArcFace cosine
+of every output vs the clean source (bar <0.35; different-person ~0.20):
+
+| path                                              | cosine  | verdict |
+|---------------------------------------------------|---------|---------|
+| swap from CLEAN source (control)                  | 0.8830  | swap works |
+| swap from PROTECTED source                        | -0.5783 | PASS — output is not the person |
+| protected swap output + GFPGAN                    | -0.3695 | PASS — still broken |
+| GFPGAN directly on protected photo (purification) | 0.4735  | FAIL bar — partial identity recovery |
+| swap from GFPGAN-enhanced protected source        | 0.3828  | FAIL bar — narrowly above 0.35 |
+
+Honest reading: the protection defeats the swap itself, even when the swap
+output is enhanced. The weak point is an attacker who enhances/restores the
+protected photo BEFORE swapping: GFPGAN heals part of the perturbation
+(0.47 on the photo), and the full enhance-then-swap chain lands at 0.38 —
+above different-person territory but far below a convincing match (control
+0.88). The kill rule ("similarity returns to clean levels after enhancer")
+is NOT triggered — nothing returned to ~0.9 — but the <0.35 success bar
+failed on both enhancer-first rows. Next hardening option if pursued:
+purification-in-the-loop EOT (train against an enhancer proxy during PGD).
+
+Not yet measured: diffusion purification (stronger than GFPGAN), other
+swappers/editors, real photos, more faces/skin tones, human visibility check.
+Models are local only (models/, gitignored): inswapper + GFPGAN weights are
+non-commercial research licences — fine for this test, blocker for a product.
