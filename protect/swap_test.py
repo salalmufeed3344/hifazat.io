@@ -46,8 +46,8 @@ def enhance(sess, img):
 
 
 def cos_to(img_bgr, ref_emb, tag):
-    cv2.imwrite(f"/tmp/step4-test/{tag}.png", img_bgr)
-    return cosine(ref_emb, embed(f"/tmp/step4-test/{tag}.png"))
+    cv2.imwrite(f"/tmp/step6-test/{tag}.png", img_bgr)
+    return cosine(ref_emb, embed(f"/tmp/step6-test/{tag}.png"))
 
 
 if __name__ == "__main__":

@@ -151,3 +151,28 @@ Visibility pack: side-by-side clean|protected pairs saved locally
 itself (5–10 people, can-you-spot-it) is still to run with Salal.
 Still open: GFPGAN-first chain (Step 4 weak point), diffusion purification,
 real photos, mask feathering.
+
+## Step 6 — purification hardening (protect4.py, 2026-12-01): enhancer chain FIXED, visibility REGRESSED
+
+protect4 = protect3 + differentiable purification proxies in the EOT loop
+(Gaussian blur, downscale-upscale) + feathered mask. New fictional face,
+200 steps, CPU 19m55s. Step 4 comparison numbers in brackets.
+
+| path                                     | cosine        | verdict |
+|------------------------------------------|---------------|---------|
+| protected photo (direct)                 | -0.779        | PASS    |
+| GFPGAN on protected photo                | 0.274 [0.474] | PASS — now under bar |
+| swap from protected source               | -0.606 [-0.578]| PASS   |
+| swap from GFPGAN-enhanced source         | 0.180 [0.383] | PASS — different-person territory |
+
+The Step 4 kill-chain is closed: an attacker who enhances first no longer
+gets identity back at ε≤8/255.
+
+Cost, honestly: PSNR dropped to **35.49 dB** (protect3: ~39) and visual
+inspection of the protected image shows mottled/blocky texture on the face
+and faint colour patches on the flat background — the purification-robust
+noise is lower-frequency and more visible. protect4 does NOT meet the
+"eyes can't catch it" bar as cleanly as protect3. It is a robustness
+variant, not yet the default. Tuning path (Step 6b, not done): tighter
+landmark-hull mask instead of the feathered box, lower weight on the
+purification views, re-check visibility vs the enhancer numbers.
